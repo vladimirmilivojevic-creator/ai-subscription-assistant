@@ -71,6 +71,21 @@ describe("recordings", () => {
     expect((await replay.complete(req)).text).toBe("recorded text");
   });
 
+  it("records a failed live call and replays the same failure", async () => {
+    const sink: Record<string, RecordedEntry> = {};
+    const failing = {
+      complete: () => Promise.reject(new LlmError("unavailable", "Model timed out")),
+    };
+    await expect(recordingClient(failing, sink).complete(req)).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+    const replay = recordedClient({ recordedAt: "2026-12-05", entries: sink });
+    await expect(replay.complete(req)).rejects.toMatchObject({
+      kind: "unavailable",
+      message: "Model timed out",
+    });
+  });
+
   it("throws no_recording when a prompt changed", async () => {
     const replay = recordedClient({ recordedAt: null, entries: {} });
     await expect(replay.complete(req)).rejects.toMatchObject({ kind: "no_recording" });
