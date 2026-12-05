@@ -90,3 +90,7 @@ export async function testApp(overrides: Partial<AppDeps> = {}) {
     });
   return { deps, request, post, close };
 }
+
+/** Route tests assert on a few fields of each response, so response JSON is loosely typed here. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Json = any;
