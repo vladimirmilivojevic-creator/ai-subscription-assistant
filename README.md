@@ -82,6 +82,7 @@ A variant is a model plus a prompt version (v1 or v2). ¹ Valid against the Zod 
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TB
   U([Visitor]) --> W[Next.js on Vercel]
   W -->|fetch, CORS| A[Hono API on Workers]
@@ -182,6 +183,7 @@ The demo brand is **Pathly**, a fictional habit-coaching subscription. Its funne
 - **Eval gate:** CI replays the recorded responses, so it needs no API key. A changed prompt or model misses its recordings and fails CI until a live eval has run.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
   push[Push or PR] --> api[API job]
   push --> auto[Automation job]
