@@ -26,7 +26,7 @@ const deps = {
   limiter: memoryRateLimiter(Number(process.env.RATE_LIMIT_PER_MINUTE ?? 30)),
   config: {
     llmMode: "recorded" as const,
-    prodVariant: process.env.PROD_VARIANT ?? "small-v2",
+    prodVariant: process.env.PROD_VARIANT ?? "large-v2",
     ingestKey: process.env.INGEST_KEY ?? "local-ingest-key",
     allowedOrigins: (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000").split(","),
   },
