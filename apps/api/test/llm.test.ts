@@ -105,6 +105,16 @@ describe("workersAiClient", () => {
     expect((await workersAiClient(object, "gw").complete(req)).text).toBe('{"a":1}');
   });
 
+  it("turns reasoning off only when the request asks for it", async () => {
+    const run = vi.fn().mockResolvedValue({ response: "ok" });
+    await workersAiClient({ run }, "gw").complete({ ...req, disableThinking: true });
+    await workersAiClient({ run }, "gw").complete(req);
+    expect(run.mock.calls[0]?.[1]).toMatchObject({
+      chat_template_kwargs: { enable_thinking: false },
+    });
+    expect(run.mock.calls[1]?.[1]).not.toHaveProperty("chat_template_kwargs");
+  });
+
   it("maps binding errors and times out slow models", async () => {
     const failing = {
       run: vi.fn().mockRejectedValue(new Error("3040: Capacity temporarily exceeded")),
@@ -121,7 +131,7 @@ describe("workersAiClient", () => {
 
 describe("pricing and variants", () => {
   it("computes list-price cost per call", () => {
-    expect(costUsd(MODELS.small, 1_000_000, 1_000_000)).toBeCloseTo(0.429);
+    expect(costUsd(MODELS.small, 1_000_000, 1_000_000)).toBeCloseTo(1.12);
     expect(costUsd("unknown-model", 100, 100)).toBe(0);
   });
 

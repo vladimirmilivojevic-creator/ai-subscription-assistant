@@ -1,8 +1,8 @@
 import type { PromptVersion } from "../onboarding/prompts";
 
-/** Two models: a small fast one and a large one. Both are on the Workers AI free plan. */
+/** Two models: a smaller mixture-of-experts one (17B active) and a large dense one (70B). Both run on the Workers AI free plan. */
 export const MODELS = {
-  small: "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+  small: "@cf/meta/llama-4-scout-17b-16e-instruct",
   large: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 } as const;
 
