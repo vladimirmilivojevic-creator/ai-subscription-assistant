@@ -62,14 +62,14 @@ a quiz becomes a personalised plan, every model and prompt change is measured, a
 
 Run on Workers AI on 5 December 2026, 12 personas × 4 variants, $0.057 in total. The numbers come straight from [`apps/api/evals/latest-run.json`](apps/api/evals/latest-run.json).
 
-| Variant      | Model             | Prompt | Valid JSON¹ | Needed a repair | Checks passed | Judge (1–5) | p50       | p95    | $ per 1k plans |
-| ------------ | ----------------- | ------ | ----------- | --------------- | ------------- | ----------- | --------- | ------ | -------------- |
-| small-v1     | Llama 4 Scout 17B | v1     | 67%         | 5 of 12         | 60%           | 3.42        | 19.1 s    | 27.4 s | 0.70           |
-| small-v2     | Llama 4 Scout 17B | v2     | 100%        | 1 of 12         | 98%           | 3.39        | 7.1 s     | 17.1 s | 0.54           |
-| large-v1     | Llama 3.3 70B     | v1     | 100%        | 10 of 12        | 89%           | 3.83        | 12.5 s    | 18.6 s | 2.07           |
-| **large-v2** | Llama 3.3 70B     | v2     | **100%**    | 4 of 12         | **99%**       | **3.64**    | **7.6 s** | 22.7 s | 1.58           |
+| Variant      | Model             | Valid JSON¹ | Needed a repair | Checks passed | Judge (1–5) | p50       | p95    | $ per 1k plans |
+| ------------ | ----------------- | ----------- | --------------- | ------------- | ----------- | --------- | ------ | -------------- |
+| small-v1     | Llama 4 Scout 17B | 67%         | 5 of 12         | 60%           | 3.42        | 19.1 s    | 27.4 s | 0.70           |
+| small-v2     | Llama 4 Scout 17B | 100%        | 1 of 12         | 98%           | 3.39        | 7.1 s     | 17.1 s | 0.54           |
+| large-v1     | Llama 3.3 70B     | 100%        | 10 of 12        | 89%           | 3.83        | 12.5 s    | 18.6 s | 2.07           |
+| **large-v2** | Llama 3.3 70B     | **100%**    | 4 of 12         | **99%**       | **3.64**    | **7.6 s** | 22.7 s | 1.58           |
 
-¹ Valid against the Zod schema after at most one repair call.
+A variant is a model plus a prompt version (v1 or v2). ¹ Valid against the Zod schema after at most one repair call.
 
 **Winner rule:** eligible variants have 100% valid JSON and at least 90% of checks passed; the best judge score wins, and a cheaper variant within 0.2 points of the best wins instead.
 
@@ -82,18 +82,26 @@ Run on Workers AI on 5 December 2026, 12 personas × 4 variants, $0.057 in total
 ## How it works
 
 ```mermaid
-flowchart LR
-  U[Browser] --> W[Next.js 16 on Vercel<br>/quiz /evals /automation]
-  W -- fetch + CORS --> A[Hono API on Cloudflare Workers<br>Zod · rate limit · ingest key]
-  A -- AI binding --> G[Cloudflare AI Gateway<br>logs · cost · metadata]
-  G --> M1[Llama 4 Scout]
+flowchart TB
+  U([Visitor]) --> W[Next.js on Vercel]
+  W -->|fetch, CORS| A[Hono API on Workers]
+  A -->|AI binding| G[Cloudflare AI Gateway]
+  G --> M1[Llama 4 Scout 17B]
   G --> M2[Llama 3.3 70B]
-  G --> J[Gemma 4 26B judge]
-  A -- Drizzle · transaction pooler --> D[(Supabase Postgres)]
-  C[GitHub Actions cron] --> P[Playwright worker] -- walks --> W
-  P -- POST /v1/automation/runs --> A
-  CI[GitHub Actions CI] -- replays recorded responses --> E[Eval gate]
+  G --> J[Gemma 4 judge]
+  A -->|Drizzle| D[(Supabase Postgres)]
+  C[Weekday cron] --> P[Playwright worker]
+  P -->|walks the funnel| W
+  P -->|reports runs| A
 ```
+
+| Part       | Runs on                               | Does                                                                       |
+| ---------- | ------------------------------------- | -------------------------------------------------------------------------- |
+| Web        | Vercel (Next.js 16)                   | `/quiz` funnel, `/evals` dashboard, `/automation` runs                     |
+| API        | Cloudflare Workers (Hono)             | Zod validation, rate limit, prompts, fallback chain, ingest key for writes |
+| AI Gateway | Cloudflare                            | Routes every model call, logs it with cost and `feature` metadata          |
+| Database   | Supabase Postgres, transaction pooler | Sessions, every model call, eval runs and automation runs                  |
+| Worker     | GitHub Actions (headless Chromium)    | Walks the live funnel on both layouts and posts each run with its steps    |
 
 ### One plan, step by step
 
@@ -175,14 +183,23 @@ The demo brand is **Pathly**, a fictional habit-coaching subscription. Its funne
 
 ```mermaid
 flowchart LR
-  push[push / PR] --> api[API: lint · types · tests on Postgres · drizzle-kit check · eval gate · Worker bundle]
-  push --> auto[Automation: lint · types · tests in Chromium]
-  push --> web[Web: lint · types · prettier · build]
-  api --> e2e[End-to-end: Playwright]
+  push[Push or PR] --> api[API job]
+  push --> auto[Automation job]
+  push --> web[Web job]
+  push --> docker[Docker build]
+  api --> e2e[End-to-end]
   web --> e2e
-  push --> docker[docker compose build]
-  cron[cron, weekdays] --> monitor[Funnel monitor: worker on the live demo, trace on failure]
+  cron[Weekday cron] --> monitor[Funnel monitor]
 ```
+
+| Job            | Steps                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| API            | lint, types, tests on Postgres 17, `drizzle-kit check`, eval gate on recordings, Worker bundle |
+| Automation     | lint, types, tests in headless Chromium                                                        |
+| Web            | lint, types, Prettier, production build                                                        |
+| End-to-end     | Playwright against the API and the web app, including the real worker                          |
+| Docker         | `docker compose build` for Postgres, API, web and worker                                       |
+| Funnel monitor | the worker on the live demo; traces of failed attempts are uploaded                            |
 
 <details>
 <summary><b>Run locally</b> (no Docker, no API key)</summary>
