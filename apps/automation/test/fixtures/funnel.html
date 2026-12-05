@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture funnel</title>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+      // A tiny funnel with the same shape as the real one. Query options:
+      //   layout=b       no data-screen markers and different button copy (a "redesign")
+      //   flaky=1        the continue button appears 700 ms late on the first question
+      //   noterms=1      the paywall hides its renewal terms (must fail the run)
+      const q = new URLSearchParams(location.search);
+      const b = q.get("layout") === "b";
+      const app = document.getElementById("app");
+      const next = b ? "Next" : "Continue";
+      const questions = [
+        {
+          title: "What is your main goal?",
+          options: ["Lose weight", "Reduce stress"],
+          multi: false,
+        },
+        {
+          title: "Anything we should plan around?",
+          options: ["Knee pain", "No equipment at home"],
+          multi: true,
+        },
+      ];
+      let step = -1;
+
+      function screen(name, html) {
+        app.innerHTML = html;
+        if (!b) app.setAttribute("data-screen", name);
+      }
+
+      function render() {
+        if (step === -1) {
+          screen(
+            "landing",
+            `<h1>Pathly</h1><button data-testid="start-quiz">Take the quiz</button>`,
+          );
+          app.querySelector("button").onclick = () => {
+            step = 0;
+            render();
+          };
+        } else if (step < questions.length) {
+          const qn = questions[step];
+          const role = qn.multi ? "checkbox" : "radio";
+          screen(
+            "quiz_question",
+            `<p>Question ${step + 1} of ${questions.length}</p><h1>${qn.title}</h1>` +
+              qn.options
+                .map((o) => `<button role="${role}" aria-checked="false">${o}</button>`)
+                .join("") +
+              `<button id="next" ${b ? "" : 'data-testid="continue"'}>${next}</button>`,
+          );
+          app.querySelectorAll(`[role=${role}]`).forEach((el) => {
+            el.onclick = () =>
+              el.setAttribute(
+                "aria-checked",
+                el.getAttribute("aria-checked") === "true" ? "false" : "true",
+              );
+          });
+          const button = app.querySelector("#next");
+          button.onclick = () => {
+            step += 1;
+            step === questions.length ? loading() : render();
+          };
+          if (q.get("flaky") === "1" && step === 0) {
+            button.style.display = "none";
+            setTimeout(() => (button.style.display = ""), 700);
+          }
+        }
+      }
+
+      function loading() {
+        screen("loading", `<h1>Building your plan…</h1>`);
+        setTimeout(result, 300);
+      }
+
+      function result() {
+        screen(
+          "result",
+          `<h1>Your personal plan</h1><ul><li>Mon walk</li><li>Wed stretch</li><li>Fri breathe</li></ul>` +
+            `<button ${b ? "" : 'data-testid="see-plans"'}>${b ? "Choose a plan" : "See my plans"}</button>`,
+        );
+        app.querySelector("button").onclick = paywall;
+      }
+
+      function paywall() {
+        const terms =
+          q.get("noterms") === "1"
+            ? ""
+            : "<p>7-day trial for $1. Renews at full price unless cancelled.</p>";
+        screen(
+          "paywall",
+          `<h1>Choose your plan</h1>` +
+            ["4-week", "12-week", "12-month"]
+              .map((p) => `<div role="radio" aria-checked="false">${p}</div>`)
+              .join("") +
+            terms +
+            `<button ${b ? "" : 'data-testid="start-trial"'}>Start my 7-day trial</button>`,
+        );
+        app.querySelector("button").onclick = () =>
+          screen("checkout", `<h1>Demo checkout</h1><p>No payment is taken.</p>`);
+      }
+
+      render();
+    </script>
+  </body>
+</html>
