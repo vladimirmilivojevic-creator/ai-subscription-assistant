@@ -1,0 +1,30 @@
+name: Database
+
+# Applies Drizzle migrations to Supabase and seeds the latest real eval run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["apps/api/drizzle/**", "apps/api/evals/latest-run.json"]
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'vladimirmilivojevic-creator'
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace apps/api
+        working-directory: .
+      - run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm run db:seed
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

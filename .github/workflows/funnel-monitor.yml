@@ -1,0 +1,33 @@
+name: Funnel monitor
+
+# The Playwright worker walks the live funnel on both layouts and reports each
+# run to the API (shown on /automation). The regular API traffic also keeps the
+# free Supabase project from pausing.
+on:
+  schedule:
+    - cron: "17 6-18/3 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    if: vars.WEB_URL != '' && vars.API_URL != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace apps/automation
+      - run: npx playwright install --with-deps chromium
+      - name: Walk the funnel (layouts A and B)
+        working-directory: apps/automation
+        run: npm run monitor -- --base-url "${{ vars.WEB_URL }}" --api "${{ vars.API_URL }}" --variant both --trigger "${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+        env:
+          INGEST_KEY: ${{ secrets.INGEST_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-traces
+          path: apps/automation/artifacts
+          retention-days: 14
