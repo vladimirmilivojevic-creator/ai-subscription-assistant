@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f7f7f5;
+  --foreground: #191919;
+  /* Chart roles: single-series charts use slot 1 of a colour-blind-validated palette. */
+  --series-1: #257de0;
+  --status-good: #0aac23;
+  --status-good-text: #006c10;
+  --status-critical: #dc3c3d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-series: var(--series-1);
+  --color-good: var(--status-good);
+  --color-good-text: var(--status-good-text);
+  --color-critical: var(--status-critical);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
