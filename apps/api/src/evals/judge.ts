@@ -55,6 +55,7 @@ export async function judgePlan(
       maxTokens: 300,
       temperature: 0,
       feature: "judge",
+      disableThinking: true,
     });
     const cost = costUsd(JUDGE_MODEL, response.inputTokens, response.outputTokens);
     const parsed = parseJsonOutput(response.text, JudgeVerdict);

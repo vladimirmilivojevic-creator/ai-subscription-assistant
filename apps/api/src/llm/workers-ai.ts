@@ -24,6 +24,7 @@ export function workersAiClient(ai: AiBinding, gatewayId: string, timeoutMs = 20
         messages: req.messages,
         max_tokens: req.maxTokens,
         temperature: req.temperature,
+        ...(req.disableThinking && { chat_template_kwargs: { enable_thinking: false } }),
       };
       const options = { gateway: { id: gatewayId, metadata: { feature: req.feature } } };
 

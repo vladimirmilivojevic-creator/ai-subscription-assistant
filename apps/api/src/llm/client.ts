@@ -7,6 +7,8 @@ export type LlmRequest = {
   temperature: number;
   /** Which feature made the call; sent to the AI gateway as log metadata. */
   feature: "onboarding" | "judge" | "classify";
+  /** Reasoning models think by default and can spend the whole token budget before answering. */
+  disableThinking?: boolean;
 };
 
 export type LlmResponse = {
