@@ -6,6 +6,8 @@
  *   npm run eval -- --mode live --api URL --save   run on Workers AI through the deployed Worker,
  *                                                  then save the run and the new recordings
  *   add --post to store the run in the database (shown on the /evals page)
+ *   --only c06/small-v1,c07/small-v1               re-run only these pairs live and merge them
+ *                                                  into the saved run (e.g. after a timeout)
  */
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -36,6 +38,7 @@ const { values: args } = parseArgs({
     gate: { type: "boolean", default: false },
     save: { type: "boolean", default: false },
     post: { type: "boolean", default: false },
+    only: { type: "string" },
   },
 });
 const mode = args.mode === "live" ? "live" : "recorded";
@@ -50,12 +53,22 @@ async function replayRecorded(): Promise<EvalResult[]> {
   return results;
 }
 
+const only = args.only ? new Set(args.only.split(",")) : null;
+
+/** With --only, the other results and recordings come from the last saved live run. */
+function savedRun(): { results: EvalResult[]; entries: Record<string, RecordedEntry> } {
+  if (!only) return { results: [], entries: {} };
+  const run = JSON.parse(readFileSync(LATEST_RUN_FILE, "utf-8")) as NewEvalRun;
+  const recordings = JSON.parse(readFileSync(RECORDINGS_FILE, "utf-8")) as Recordings;
+  return { results: run.results, entries: recordings.entries };
+}
+
 async function runLive(): Promise<EvalResult[]> {
   if (!api || !ingestKey) throw new Error("Live mode needs --api (or API_URL) and INGEST_KEY");
-  const results: EvalResult[] = [];
-  const entries: Record<string, RecordedEntry> = {};
+  const { results, entries } = savedRun();
   for (const c of DATASET) {
     for (const v of VARIANTS) {
+      if (only && !only.has(`${c.id}/${v.id}`)) continue;
       const response = await fetch(`${api}/v1/evals/execute`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${ingestKey}` },
@@ -69,7 +82,9 @@ async function runLive(): Promise<EvalResult[]> {
         result: EvalResult;
         recordings: Record<string, RecordedEntry>;
       };
-      results.push(body.result);
+      const index = results.findIndex((r) => r.caseId === c.id && r.variant === v.id);
+      if (index === -1) results.push(body.result);
+      else results[index] = body.result;
       Object.assign(entries, body.recordings);
       const r = body.result;
       console.log(
@@ -102,7 +117,7 @@ function printSummary(summary: EvalSummary) {
 
 function prodVariant(): string {
   const match = readFileSync(WRANGLER_FILE, "utf-8").match(/"PROD_VARIANT":\s*"([^"]+)"/);
-  return match?.[1] ?? "small-v2";
+  return match?.[1] ?? "large-v2";
 }
 
 function gitSha(): string | null {
