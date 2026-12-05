@@ -1,0 +1,31 @@
+{
+  "name": "ai-subscription-assistant",
+  "private": true,
+  "description": "LLM onboarding assistant for a D2C subscription funnel, with evals, A/B through an AI gateway and a Playwright automation worker.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/automation"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev:node -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "eval": "npm run eval -w apps/api --",
+    "monitor": "npm run monitor -w apps/automation --",
+    "e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3"
+  }
+}

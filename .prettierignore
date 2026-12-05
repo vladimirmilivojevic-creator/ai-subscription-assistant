@@ -1,0 +1,12 @@
+node_modules
+.next
+coverage
+dist
+drizzle/meta
+apps/api/recordings
+apps/api/evals/*.json
+playwright-report
+test-results
+artifacts
+.wrangler
+*.gif

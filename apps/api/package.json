@@ -1,0 +1,43 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:node": "tsx watch scripts/node-server.ts",
+    "start:node": "tsx scripts/node-server.ts",
+    "deploy": "wrangler deploy",
+    "build:check": "wrangler deploy --dry-run --outdir dist",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "eval": "tsx scripts/eval.ts"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.9.1",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "postgres": "3.4.10",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@electric-sql/pglite": "0.6.1",
+    "@eslint/js": "10.0.1",
+    "@hono/node-server": "2.1.11",
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "drizzle-kit": "0.31.11",
+    "eslint": "10.16.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/coverage
+**/dist
+**/.wrangler
+**/.dev.vars
+**/.env*
+artifacts
+test-results
+playwright-report
+docs
+.git
