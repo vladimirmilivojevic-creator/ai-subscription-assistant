@@ -18,7 +18,7 @@
     "AI_GATEWAY_ID": "ai-subscription-assistant",
     // The winner of the last live eval (evals/latest-run.json).
     "PROD_VARIANT": "large-v2",
-    "ALLOWED_ORIGINS": "http://localhost:3000",
+    "ALLOWED_ORIGINS": "https://ai-subscription-assistant-ten.vercel.app,http://localhost:3000",
   },
   // Secrets (set with `wrangler secret put`): DATABASE_URL, INGEST_KEY
   "observability": { "enabled": true },
