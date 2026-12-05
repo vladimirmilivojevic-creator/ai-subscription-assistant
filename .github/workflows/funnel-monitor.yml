@@ -25,9 +25,11 @@ jobs:
         run: npm run monitor -- --base-url "${{ vars.WEB_URL }}" --api "${{ vars.API_URL }}" --variant both --trigger "${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
         env:
           INGEST_KEY: ${{ secrets.INGEST_KEY }}
+      # Traces exist only for failed attempts, including ones a retry recovered from.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
           name: failure-traces
           path: apps/automation/artifacts
+          if-no-files-found: ignore
           retention-days: 14

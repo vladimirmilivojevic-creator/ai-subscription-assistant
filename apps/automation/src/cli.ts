@@ -52,6 +52,8 @@ for (const variant of variants) {
       classify: api && key ? apiClassifier(api, key) : undefined,
     });
     if (traversal.status === "failed") {
+      // A retry that passes would otherwise hide why the first attempt failed.
+      console.log(`variant ${variant}: attempt ${run + 1} failed: ${traversal.error}`);
       const name = `artifacts/variant-${variant}-run-${run + 1}`;
       await page.screenshot({ path: `${name}.png`, fullPage: true }).catch(() => undefined);
       await context.tracing.stop({ path: `${name}-trace.zip` });
