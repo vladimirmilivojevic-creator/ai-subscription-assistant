@@ -83,14 +83,14 @@ A variant is a model plus a prompt version (v1 or v2). ¹ Valid against the Zod 
 
 ```mermaid
 flowchart TB
-  U(["#nbsp;Visitor#nbsp;"]) --> W["#nbsp;Next.js on Vercel#nbsp;"]
-  W -->|fetch, CORS| A["#nbsp;Hono API on Workers#nbsp;"]
-  A -->|AI binding| G["#nbsp;Cloudflare AI Gateway#nbsp;"]
-  G --> M1["#nbsp;Llama 4 Scout 17B#nbsp;"]
-  G --> M2["#nbsp;Llama 3.3 70B#nbsp;"]
-  G --> J["#nbsp;Gemma 4 judge#nbsp;"]
-  A -->|Drizzle| D[("#nbsp;Supabase Postgres#nbsp;")]
-  C["#nbsp;Weekday cron#nbsp;"] --> P["#nbsp;Playwright worker#nbsp;"]
+  U([Visitor]) --> W[Next.js on Vercel]
+  W -->|fetch, CORS| A[Hono API on Workers]
+  A -->|AI binding| G[Cloudflare AI Gateway]
+  G --> M1[Llama 4 Scout 17B]
+  G --> M2[Llama 3.3 70B]
+  G --> J[Gemma 4 judge]
+  A -->|Drizzle| D[(Supabase Postgres)]
+  C[Weekday cron] --> P[Playwright worker]
   P -->|walks the funnel| W
   P -->|reports runs| A
 ```
@@ -183,13 +183,13 @@ The demo brand is **Pathly**, a fictional habit-coaching subscription. Its funne
 
 ```mermaid
 flowchart LR
-  push["#nbsp;Push or PR#nbsp;"] --> api["#nbsp;API job#nbsp;"]
-  push --> auto["#nbsp;Automation job#nbsp;"]
-  push --> web["#nbsp;Web job#nbsp;"]
-  push --> docker["#nbsp;Docker build#nbsp;"]
-  api --> e2e["#nbsp;End-to-end#nbsp;"]
+  push[Push or PR] --> api[API job]
+  push --> auto[Automation job]
+  push --> web[Web job]
+  push --> docker[Docker build]
+  api --> e2e[End-to-end]
   web --> e2e
-  cron["#nbsp;Weekday cron#nbsp;"] --> monitor["#nbsp;Funnel monitor#nbsp;"]
+  cron[Weekday cron] --> monitor[Funnel monitor]
 ```
 
 | Job            | Steps                                                                                          |
