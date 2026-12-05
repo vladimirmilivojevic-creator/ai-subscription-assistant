@@ -12,7 +12,7 @@ export const OnboardingPlan = z.object({
       z.object({
         day: z.enum(DAYS),
         activity: z.string().min(3).max(80),
-        minutes: z.number().int().min(5).max(60),
+        minutes: z.number().int().min(0).max(60).describe("0 on a rest day"),
       }),
     )
     .min(3)
